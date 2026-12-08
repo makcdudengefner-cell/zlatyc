@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Волшебная сказка для Златы ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Базовые настройки для идеальной работы на ПК, iPhone и Android */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #131129;
+            font-family: 'Nunito', sans-serif;
+            touch-action: none; /* Отключаем системный скролл и зум жестами */
+        }
+
+        .font-fairy {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+        }
+
+        /* Анимации интерфейса */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-8px) scale(1.02); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(255, 215, 130, 0.45), 0 0 60px rgba(244, 143, 177, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 224, 150, 0.75), 0 0 90px rgba(244, 143, 177, 0.45);
+            }
+        }
+
+        @keyframes shimmerText {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .gold-shimmer {
+            background: linear-gradient(90deg, #ffe8a3 0%, #ffffff 30%, #ffd166 50%, #ffffff 70%, #ffe8a3 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerText 5s linear infinite;
+        }
+
+        .btn-magic {
+            animation: floatSlow 3.6s ease-in-out infinite, pulseGlow 3s ease-in-out infinite;
+            background: linear-gradient(135deg, #ffcf70 0%, #ff9ebb 55%, #c792ea 100%);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-magic:active {
+            transform: scale(0.94);
+        }
+
+        .glass-pill {
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 8px 32px rgba(15, 12, 41, 0.25);
+        }
+
+        .subtitle-box {
+            background: linear-gradient(180deg, rgba(22, 18, 52, 0.52) 0%, rgba(16, 13, 40, 0.72) 100%);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 232, 175, 0.28);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        /* Учет вырезов экрана на iPhone (Notch / Dynamic Island) */
+        .safe-top {
+            padding-top: max(14px, env(safe-area-inset-top));
+        }
+        .safe-bottom {
+            padding-bottom: max(18px, env(safe-area-inset-bottom));
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Основной холст мультфильма -->
+    <canvas id="fairyCanvas"></canvas>
+
+    <!-- Стартовый экран (разблокирует звук на iOS/Android и задаёт волшебный тон) -->
+    <div id="startOverlay" class="fixed inset-0 z-30 flex flex-col items-center justify-center px-6 text-center transition-opacity duration-700"
+         style="background: radial-gradient(circle at 50% 40%, rgba(45, 34, 92, 0.75) 0%, rgba(15, 12, 36, 0.92) 100%);">
+        
+        <div class="mb-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-pill text-amber-200 text-xs sm:text-sm font-semibold tracking-wider uppercase">
+            <span>✨ Добрая интерактивная сказка ✨</span>
+        </div>
+
+        <h1 class="font-fairy text-5xl sm:text-7xl font-bold gold-shimmer drop-shadow-lg leading-tight mb-3">
+            Сказка для Златы
+        </h1>
+
+        <p class="text-purple-100/90 text-base sm:text-xl max-w-md mb-8 font-medium leading-relaxed">
+            Маленький звёздный котёнок и фея-огонёк отправляются в волшебное путешествие, чтобы зажечь самую яркую звёздочку для тебя
+        </p>
+
+        <!-- Выбор настроения сказки перед стартом -->
+        <div class="flex items-center gap-2 p-1.5 rounded-full glass-pill mb-7">
+            <button id="modeNightBtn" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-amber-300/90 text-indigo-950 shadow">
+                🌙 Вечерняя сказка
+            </button>
+            <button id="modeDawnBtn" type="button" class="px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all text-white/85 hover:text-white">
+                🌸 Нежный рассвет
+            </button>
+        </div>
+
+        <button id="startBtn" type="button" class="btn-magic px-8 py-4 sm:px-10 sm:py-5 rounded-full text-indigo-950 font-extrabold text-lg sm:text-2xl tracking-wide cursor-pointer flex items-center gap-3">
+            <span>Смотреть мультик для Златы</span>
+            <span class="text-2xl">✨</span>
+        </button>
+
+        <p class="mt-5 text-xs sm:text-sm text-purple-200/70">
+            Нажимай на экран во время сказки, чтобы дарить звёздочки и гладить котёнка 💫
+        </p>
+    </div>
+
+    <!-- Верхняя панель управления во время мультфильма -->
+    <div id="hudTop" class="fixed top-0 left-0 right-0 z-20 px-4 sm:px-6 safe-top flex items-center justify-between pointer-events-none opacity-0 transition-opacity duration-700">
+        <!-- Переключатель времени суток (День/Ночь) -->
+        <button id="toggleThemeBtn" type="button" class="pointer-events-auto glass-pill px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full text-white text-xs sm:text-sm font-bold flex items-center gap-2 active:scale-95 transition-transform">
+            <span id="themeIcon">🌙</span>
+            <span id="themeLabel" class="hidden sm:inline">Вечерняя сказка</span>
+        </button>
+
+        <!-- Индикатор прогресса сцен (4 сцены) -->
+        <div class="pointer-events-auto glass-pill px-3 py-2 rounded-full flex items-center gap-2" title="Сцены сказки">
+            <button data-scene="0" class="scene-dot w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-300 transition-all scale-125" aria-label="Сцена 1"></button>
+            <button data-scene="1" class="scene-dot w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-white/35 transition-all" aria-label="Сцена 2"></button>
+            <button data-scene="2" class="scene-dot w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-white/35 transition-all" aria-label="Сцена 3"></button>
+            <button data-scene="3" class="scene-dot w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-white/35 transition-all" aria-label="Сцена 4"></button>
+        </div>
+
+        <!-- Управление звуком и субтитрами -->
+        <div class="pointer-events-auto flex items-center gap-2">
+            <button id="toggleSubsBtn" type="button" class="glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full text-white flex items-center justify-center text-sm sm:text-base font-bold active:scale-95 transition-transform" title="Показать/скрыть текст сказки">
+                💬
+            </button>
+            <button id="toggleSoundBtn" type="button" class="glass-pill w-10 h-10 sm:w-11 sm:h-11 rounded-full text-white flex items-center justify-center text-base sm:text-lg active:scale-95 transition-transform" title="Музыка и звуки">
+                🔊
+            </button>
+        </div>
+    </div>
+
+    <!-- Нижняя панель с добрыми титрами-субтитрами и финальной кнопкой -->
+    <div id="hudBottom" class="fixed bottom-0 left-0 right-0 z-20 px-4 sm:px-8 safe-bottom flex flex-col items-center pointer-events-none opacity-0 transition-opacity duration-700">
+        
+        <!-- Кнопка повтора в финале -->
+        <div id="replayContainer" class="mb-4 pointer-events-auto hidden">
+            <button id="replayBtn" type="button" class="btn-magic px-7 py-3.5 sm:px-9 sm:py-4 rounded-full text-indigo-950 font-extrabold text-base sm:text-xl shadow-xl flex items-center gap-2.5 cursor-pointer">
+                <span>Посмотреть ещё раз</span>
+                <span>🌟</span>
+            </button>
+        </div>
+
+        <!-- Плашка с крупными добрыми субтитрами -->
+        <div id="subtitleCard" class="subtitle-box max-w-2xl w-full rounded-3xl px-5 py-3.5 sm:px-8 sm:py-4 text-center shadow-2xl">
+            <p id="subtitleText" class="text-amber-50 text-base sm:text-xl md:text-2xl font-bold leading-snug tracking-wide drop-shadow">
+                Жила-была волшебная звёздочка, которая искала самую добрую девочку...
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * ВОЛШЕБНЫЙ МУЛЬТФИЛЬМ-СКАЗКА ДЛЯ ЗЛАТЫ
+         * Полностью автономная графика (Canvas 2D) + синтезатор колыбельной (Web Audio)
+         * ============================================================================
+         */
+
+        // --- 1. ЗВУКОВОЙ ДВИЖОК (МУЗЫКАЛЬНАЯ ШКАТУЛКА + КОЛЫБЕЛЬНАЯ + КОЛОКОЛЬЧИКИ) ---
+        class FairyAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.isMuted = false;
+                this.isPlaying = false;
+                this.stepIndex = 0;
+                this.timerId = null;
+
+                // Нежная колыбельная мелодия в пентатонике Фа-мажор / Ре-минор (частоты в Гц)
+                // Создаёт тёплое, убаюкивающее и сказочное настроение
+                this.melodyNotes = [
+                    523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5
+                    587.33, 698.46, 880.00, 698.46, // D5 F5 A5 F5
+                    523.25, 659.25, 783.99, 1046.50,// C5 E5 G5 C6
+                    987.77, 783.99, 659.25, 587.33, // B5 G5 E5 D5
+                    440.00, 523.25, 659.25, 783.99, // A4 C5 E5 G5
+                    587.33, 698.46, 880.00, 783.99, // D5 F5 A5 G5
+                    659.25, 587.33, 523.25, 493.88, // E5 D5 C5 B4
+                    523.25, 0,      659.25, 0       // C5 (пауза) E5 (пауза)
+                ];
+
+                // Мягкие басовые аккорды (тёплый пэд) каждые 4 ноты
+                this.padChords = [
+                    [130.81, 196.00], // C3 + G3
+                    [146.83, 220.00], // D3 + A3
+                    [130.81, 196.00], // C3 + G3
+                    [196.00, 246.94], // G3 + B3
+                    [110.00, 164.81], // A2 + E3
+                    [146.83, 220.00], // D3 + A3
+                    [196.00, 293.66], // G3 + D4
+                    [130.81, 196.00]  // C3 + G3
+                ];
+
+                // Искристые ноты для интерактивных нажатий на экран
+                this.chimeScale = [783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98, 1760.00];
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                // Обязательная разблокировка AudioContext для iPhone / Safari / Android
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            startMusic() {
+                this.init();
+                if (this.isPlaying) return;
+                this.isPlaying = true;
+
+                // Плавный фейд-ин (нарастание громкости)
+                if (!this.isMuted) {
+                    this.masterGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                    this.masterGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+                    this.masterGain.gain.exponentialRampToValueAtTime(0.45, this.ctx.currentTime + 2.5);
+                }
+
+                const tempoMs = 680; // Спокойный, размеренный ритм колыбельной
+                const tick = () => {
+                    if (!this.isPlaying) return;
+                    if (!this.isMuted && this.ctx.state === 'running') {
+                        const note = this.melodyNotes[this.stepIndex % this.melodyNotes.length];
+                        if (note > 0) {
+                            this.playMusicBoxNote(note, 2.4, 0.14);
+                        }
+                        // Каждые 4 шага играем мягкий обволакивающий пэд
+                        if (this.stepIndex % 4 === 0) {
+                            const chord = this.padChords[(this.stepIndex / 4) % this.padChords.length];
+                            this.playWarmPad(chord, 2.8);
+                        }
+                    }
+                    this.stepIndex++;
+                    this.timerId = setTimeout(tick, tempoMs);
+                };
+                tick();
+            }
+
+            // Звук хрустальной музыкальной шкатулки (Celesta)
+            playMusicBoxNote(freq, duration = 2.0, volume = 0.15) {
+                if (!this.ctx || this.isMuted) return;
+                const now = this.ctx.currentTime;
+
+                const osc = this.ctx.createOscillator();
+                const overtone = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                const overtoneGain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now);
+
+                // Лёгкий обертон на октаву выше для эффекта колокольчика
+                overtone.type = 'triangle';
+                overtone.frequency.setValueAtTime(freq * 2, now);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                overtoneGain.gain.setValueAtTime(0.0001, now);
+                overtoneGain.gain.linearRampToValueAtTime(volume * 0.22, now + 0.01);
+                overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.45);
+
+                osc.connect(gain);
+                overtone.connect(overtoneGain);
+                overtoneGain.connect(gain);
+                gain.connect(this.masterGain);
+
+                osc.start(now);
+                overtone.start(now);
+                osc.stop(now + duration + 0.05);
+                overtone.stop(now + duration + 0.05);
+            }
+
+            // Тёплый бархатный фон (пэд)
+            playWarmPad(freqs, duration = 3.0) {
+                if (!this.ctx || this.isMuted) return;
+                const now = this.ctx.currentTime;
+
+                freqs.forEach(freq => {
+                    const osc = this.ctx.createOscillator();
+                    const filter = this.ctx.createBiquadFilter();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(420, now);
+
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.linearRampToValueAtTime(0.07, now + 0.8);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.masterGain);
+
+                    osc.start(now);
+                    osc.stop(now + duration + 0.1);
+                });
+            }
+
+            // Волшебный перезвон при тапе по экрану или поглаживании котёнка
+            playMagicSparkle(isPurr = false) {
+                this.init();
+                if (this.isMuted) return;
+
+                const baseFreq = this.chimeScale[Math.floor(Math.random() * this.chimeScale.length)];
+                this.playMusicBoxNote(baseFreq, 1.5, 0.18);
+                setTimeout(() => {
+                    if (!this.isMuted) {
+                        this.playMusicBoxNote(baseFreq * 1.25, 1.4, 0.11);
+                    }
+                }, 75);
+
+                // Если погладили котёнка — добавляем мягкое мурчание
+                if (isPurr) {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const lfo = this.ctx.createOscillator();
+                    const lfoGain = this.ctx.createGain();
+                    const mainGain = this.ctx.createGain();
+
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(68, now);
+
+                    lfo.type = 'sine';
+                    lfo.frequency.setValueAtTime(24, now); // Вибрация мурчания ~24 Гц
+                    lfoGain.gain.setValueAtTime(18, now);
+
+                    mainGain.gain.setValueAtTime(0.001, now);
+                    mainGain.gain.linearRampToValueAtTime(0.14, now + 0.15);
+                    mainGain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(osc.frequency);
+                    osc.connect(mainGain);
+                    mainGain.connect(this.masterGain);
+
+                    osc.start(now);
+                    lfo.start(now);
+                    osc.stop(now + 1.15);
+                    lfo.stop(now + 1.15);
+                }
+            }
+
+            toggleMute() {
+                this.init();
+                this.isMuted = !this.isMuted;
+                const now = this.ctx.currentTime;
+                this.masterGain.gain.cancelScheduledValues(now);
+                if (this.isMuted) {
+                    this.masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.3);
+                } else {
+                    this.masterGain.gain.linearRampToValueAtTime(0.45, now + 0.5);
+                }
+                return this.isMuted;
+            }
+        }
+
+        // --- 2. НАСТРОЙКИ СЦЕН И СЮЖЕТА МУЛЬТФИЛЬМА ---
+        const SCENES = [
+            {
+                id: 0,
+                duration: 14.5, // Длительность сцены в секундах
+                subtitles: [
+                    { at: 0.0, text: "✨ Волшебная сказка для Златы ✨" },
+                    { at: 4.5, text: "На чудесной цветочной полянке проснулся маленький звёздный котёнок..." },
+                    { at: 9.5, text: "И прилетела фея-огонёк: «Полетели за самой яркой звёздочкой для Златы!»" }
+                ]
+            },
+            {
+                id: 1,
+                duration: 14.5,
+                subtitles: [
+                    { at: 0.0, text: "Они побежали по пушистому облачному мостику высоко в небе..." },
+                    { at: 5.0, text: "Волшебные бабочки танцевали вокруг и дарили им золотую пыльцу" },
+                    { at: 10.0, text: "«Эта звёздочка будет светить для Златы ярче всех!»" }
+                ]
+            },
+            {
+                id: 2,
+                duration: 15.0,
+                subtitles: [
+                    { at: 0.0, text: "В тихой долине светлячков исполняются самые добрые желания..." },
+                    { at: 5.2, text: "Котёнок и фея загадали, чтобы Злата всегда улыбалась и была счастлива" },
+                    { at: 10.2, text: "И тысячи огоньков взлетели в небо, чтобы сотворить чудо!" }
+                ]
+            },
+            {
+                id: 3,
+                duration: 9999, // Финальная сцена остаётся на экране, пока не нажмут повтор
+                subtitles: [
+                    { at: 0.0, text: "💖 Ты — наше самое яркое солнышко, Злата! 💖" },
+                    { at: 6.0, text: "Пусть каждый твой день будет полон чудес, тепла и волшебства ✨" }
+                ]
+            }
+        ];
+
+        // --- 3. ИНИЦИАЛИЗАЦИЯ ХОЛСТА И СОСТОЯНИЯ ---
+        const canvas = document.getElementById('fairyCanvas');
+        const ctx = canvas.getContext('2d');
+        const audio = new FairyAudioEngine();
+
+        const state = {
+            started: false,
+            theme: 'night', // 'night' или 'dawn'
+            currentScene: 0,
+            sceneTime: 0,
+            globalTime: 0,
+            transitionAlpha: 0, // Плавное затемнение/сияние при смене сцен
+            width: window.innerWidth,
+            height: window.innerHeight,
+            dpr: Math.min(window.devicePixelRatio || 1, 2), // Оптимизация под Retina без лагов
+            pointer: { x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5 }, // Для мягкого параллакса
+            catHappyTimer: 0, // Анимация радости котёнка при поглаживании
+            subtitlesVisible: true,
+            lastSubtitleText: '',
+            // Массивы живых частиц
+            bgStars: [],
+            fireflies: [],
+            petals: [],
+            clouds: [],
+            butterflies: [],
+            burstParticles: [],
+            constellationPoints: [],
+            heartPoints: []
+        };
+
+        // --- 4. АДАПТИВНЫЙ РАЗМЕР ХОЛСТА И ГЕНЕРАЦИЯ СОЗВЕЗДИЙ ---
+        function resizeCanvas() {
+            state.width = window.innerWidth;
+            state.height = window.innerHeight;
+            state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            canvas.width = Math.floor(state.width * state.dpr);
+            canvas.height = Math.floor(state.height * state.dpr);
+            ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+            buildNameConstellation();
+        }
+
+        // Генерация точечного созвездия имени «ЗЛАТА» и большого сердца для финала
+        function buildNameConstellation() {
+            const w = state.width;
+            const h = state.height;
+            const isPortrait = h > w;
+
+            // Векторные контуры букв «З Л А Т А» в нормализованных координатах (0..1)
+            const letters = [
+                // З
+                [[0.1, 0.2], [0.7, 0.15], [0.85, 0.3], [0.65, 0.48], [0.35, 0.5], [0.7, 0.54], [0.88, 0.72], [0.68, 0.88], [0.1, 0.84]],
+                // Л
+                [[0.1, 0.88], [0.32, 0.5], [0.52, 0.15], [0.72, 0.5], [0.9, 0.88]],
+                // А
+                [[0.1, 0.88], [0.3, 0.5], [0.5, 0.15], [0.7, 0.5], [0.9, 0.88], [0.72, 0.58], [0.28, 0.58]],
+                // Т
+                [[0.1, 0.18], [0.5, 0.18], [0.9, 0.18], [0.5, 0.18], [0.5, 0.52], [0.5, 0.88]],
+                // А
+                [[0.1, 0.88], [0.3, 0.5], [0.5, 0.15], [0.7, 0.5], [0.9, 0.88], [0.72, 0.58], [0.28, 0.58]]
+            ];
+
+            state.constellationPoints = [];
+            const totalWidth = isPortrait ? w * 0.84 : Math.min(w * 0.65, 760);
+            const letterW = totalWidth / 5.4;
+            const letterH = letterW * 1.28;
+            const startX = (w - totalWidth) / 2;
+            const startY = isPortrait ? h * 0.23 : h * 0.20;
+
+            letters.forEach((pts, idx) => {
+                const offsetX = startX + idx * (letterW * 1.1);
+                pts.forEach((p, pIdx) => {
+                    state.constellationPoints.push({
+                        x: offsetX + p[0] * letterW,
+                        y: startY + p[1] * letterH,
+                        letterIdx: idx,
+                        isNewStroke: pIdx === 0,
+                        phase: Math.random() * Math.PI * 2,
+                        size: 2.5 + Math.random() * 2.2
+                    });
+                });
+            });
+
+            // Точки большого созвездия в форме сердца вокруг имени
+            state.heartPoints = [];
+            const heartCenterX = w * 0.5;
+            const heartCenterY = startY + letterH * 0.52;
+            const heartScale = isPortrait ? w * 0.026 : Math.min(w * 0.022, 24);
+            const steps = 42;
+
+            for (let i = 0; i < steps; i++) {
+                const t = (i / steps) * Math.PI * 2;
+                // Классическая параметрическая формула сердца
+                const hx = 16 * Math.pow(Math.sin(t), 3);
+                const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                state.heartPoints.push({
+                    x: heartCenterX + hx * heartScale * 1.15,
+                    y: heartCenterY + hy * heartScale * 1.05,
+                    phase: i * 0.25,
+                    size: (i % 3 === 0) ? 3.8 : 2.2
+                });
+            }
+        }
+
+        // Инициализация фоновых элементов мира
+        function initWorldObjects() {
+            state.bgStars = Array.from({ length: 85 }, () => ({
+                x: Math.random(),
+                y: Math.random() * 0.72,
+                r: 0.7 + Math.random() * 2.1,
+                speed: 0.8 + Math.random() * 2.2,
+                phase: Math.random() * Math.PI * 2,
+                depth: 0.2 + Math.random() * 0.8
+            }));
+
+            state.fireflies = Array.from({ length: 34 }, () => ({
+                x: Math.random(),
+                y: 0.2 + Math.random() * 0.72,
+                vx: (Math.random() - 0.5) * 0.03,
+                vy: (Math.random() - 0.5) * 0.02,
+                r: 2 + Math.random() * 3.5,
+                phase: Math.random() * Math.PI * 2,
+                hue: Math.random() > 0.3 ? 45 : 325 // Золотистые и нежно-розовые огоньки
+            }));
+
+            state.petals = Array.from({ length: 24 }, () => ({
+                x: Math.random(),
+                y: Math.random(),
+                size: 4 + Math.random() * 5,
+                speedY: 0.025 + Math.random() * 0.035,
+                swaySpeed: 1 + Math.random() * 1.5,
+                phase: Math.random() * Math.PI * 2,
+                color: Math.random() > 0.5 ? 'rgba(255, 198, 224, 0.75)' : 'rgba(255, 236, 179, 0.75)'
+            }));
+
+            state.clouds = Array.from({ length: 7 }, (_, i) => ({
+                x: (i / 7) * 1.3 - 0.15,
+                y: 0.16 + (i % 3) * 0.12,
+                scale: 0.65 + (i % 3) * 0.35,
+                speed: 0.008 + (i % 3) * 0.004
+            }));
+
+            state.butterflies = Array.from({ length: 9 }, (_, i) => ({
+                x: 0.15 + (i / 9) * 0.7,
+                y: 0.35 + (i % 3) * 0.14,
+                phase: i * 1.1,
+                color: i % 2 === 0 ? '#ffd166' : '#ff9ebb'
+            }));
+        }
+
+        // --- 5. РИСОВАНИЕ СКАЗОЧНЫХ ОБЪЕКТОВ И ГЕРОЕВ ---
+
+        // Небо с плавным переходом между «Вечерней сказкой» и «Нежным рассветом»
+        function drawSky(w, h) {
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            if (state.theme === 'night') {
+                grad.addColorStop(0, '#0f0c29');
+                grad.addColorStop(0.45, '#241b54');
+                grad.addColorStop(0.82, '#4a2c6d');
+                grad.addColorStop(1, '#7c4578');
+            } else {
+                // Пастельно-золотистый рассвет
+                grad.addColorStop(0, '#4f6d9a');
+                grad.addColorStop(0.38, '#a685b8');
+                grad.addColorStop(0.75, '#f6b8b8');
+                grad.addColorStop(1, '#ffe4b5');
+            }
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Мягкое сияние луны или солнышка
+            const px = (state.pointer.x - 0.5) * -22;
+            const py = (state.pointer.y - 0.5) * -15;
+            const orbX = w * 0.78 + px;
+            const orbY = h * 0.20 + py;
+            const orbRadius = Math.min(w, h) * 0.075;
+
+            const halo = ctx.createRadialGradient(orbX, orbY, orbRadius * 0.2, orbX, orbY, orbRadius * 4.2);
+            if (state.theme === 'night') {
+                halo.addColorStop(0, 'rgba(255, 248, 214, 0.95)');
+                halo.addColorStop(0.25, 'rgba(255, 232, 163, 0.35)');
+                halo.addColorStop(1, 'rgba(255, 232, 163, 0)');
+            } else {
+                halo.addColorStop(0, 'rgba(255, 252, 230, 1)');
+                halo.addColorStop(0.3, 'rgba(255, 214, 138, 0.45)');
+                halo.addColorStop(1, 'rgba(255, 214, 138, 0)');
+            }
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(orbX, orbY, orbRadius * 4.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Диск луны / солнца
+            ctx.fillStyle = state.theme === 'night' ? '#fff9db' : '#fffdf0';
+            ctx.beginPath();
+            ctx.arc(orbX, orbY, orbRadius, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // Мерцающие звёзды
+        function drawStars(w, h, t) {
+            const alphaMult = state.theme === 'night' ? 1.0 : 0.42;
+            state.bgStars.forEach(s => {
+                const twinkle = 0.45 + 0.55 * Math.sin(t * s.speed + s.phase);
+                const sx = ((s.x * w + (state.pointer.x - 0.5) * -35 * s.depth) + w) % w;
+                const sy = s.y * h + (state.pointer.y - 0.5) * -20 * s.depth;
+
+                ctx.save();
+                ctx.globalAlpha = twinkle * alphaMult;
+                ctx.fillStyle = '#fff8dc';
+                ctx.beginPath();
+                ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Для крупных звёзд рисуем нежный крестик сияния
+                if (s.r > 2.0) {
+                    ctx.strokeStyle = 'rgba(255, 245, 195, 0.7)';
+                    ctx.lineWidth = 1;
+                    const len = s.r * 3.2 * twinkle;
+                    ctx.beginPath();
+                    ctx.moveTo(sx - len, sy);
+                    ctx.lineTo(sx + len, sy);
+                    ctx.moveTo(sx, sy - len);
+                    ctx.lineTo(sx, sy + len);
+                    ctx.stroke();
+                }
+                ctx.restore();
+            });
+        }
+
+        // Пушистые сказочные облака
+        function drawClouds(w, h, dt) {
+            state.clouds.forEach(c => {
+                c.x += c.speed * dt;
+                if (c.x > 1.25) c.x = -0.25;
+
+                const cx = c.x * w + (state.pointer.x - 0.5) * -28 * c.scale;
+                const cy = c.y * h;
+                const r = Math.min(w, h) * 0.065 * c.scale;
+
+                ctx.save();
+                ctx.fillStyle = state.theme === 'night'
+                    ? 'rgba(182, 155, 224, 0.14)'
+                    : 'rgba(255, 248, 245, 0.55)';
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.arc(cx + r * 0.85, cy - r * 0.25, r * 0.85, 0, Math.PI * 2);
+                ctx.arc(cx + r * 1.65, cy + r * 0.05, r * 0.72, 0, Math.PI * 2);
+                ctx.arc(cx - r * 0.75, cy + r * 0.12, r * 0.68, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        // Волшебные холмы, цветочная полянка или облачный мостик в зависимости от сцены
+        function drawLandscape(w, h, t, sceneIdx) {
+            const px = (state.pointer.x - 0.5) * -18;
+
+            // Дальние мягкие горы/холмы
+            ctx.fillStyle = state.theme === 'night' ? '#24194d' : '#b789b8';
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            ctx.lineTo(0, h * 0.74);
+            ctx.bezierCurveTo(w * 0.28 + px, h * 0.62, w * 0.65 + px, h * 0.80, w, h * 0.68);
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fill();
+
+            if (sceneIdx === 1) {
+                // СЦЕНА 2: Облачный мостик из пушистых золотисто-розовых облаков
+                const bridgeY = h * 0.78;
+                const count = Math.ceil(w / 55) + 2;
+                for (let i = -1; i < count; i++) {
+                    const bx = i * 55 + Math.sin(t * 1.2 + i) * 6;
+                    const by = bridgeY - Math.sin((i / count) * Math.PI) * (h * 0.08) + Math.cos(t * 1.5 + i) * 4;
+                    const grad = ctx.createRadialGradient(bx, by, 5, bx, by, 52);
+                    grad.addColorStop(0, state.theme === 'night' ? 'rgba(255, 224, 240, 0.92)' : 'rgba(255, 255, 255, 0.96)');
+                    grad.addColorStop(1, 'rgba(235, 195, 245, 0.0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 52, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else {
+                // СЦЕНЫ 1, 3, 4: Уютная сказочная полянка с сияющими цветами
+                const hillGrad = ctx.createLinearGradient(0, h * 0.72, 0, h);
+                if (state.theme === 'night') {
+                    hillGrad.addColorStop(0, '#1e1645');
+                    hillGrad.addColorStop(1, '#110c2b');
+                } else {
+                    hillGrad.addColorStop(0, '#7c8c6e');
+                    hillGrad.addColorStop(1, '#4d6148');
+                }
+                ctx.fillStyle = hillGrad;
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                ctx.lineTo(0, h * 0.79);
+                ctx.quadraticCurveTo(w * 0.5 - px, h * 0.71, w, h * 0.80);
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fill();
+
+                // Сказочные светящиеся цветочки на полянке
+                const flowerCount = Math.min(26, Math.floor(w / 32));
+                for (let i = 0; i < flowerCount; i++) {
+                    const fx = ((i + 0.5) / flowerCount) * w + Math.sin(i * 3.1) * 14;
+                    const curveOffset = Math.sin(((i + 0.5) / flowerCount) * Math.PI) * (h * 0.04);
+                    const fy = h * 0.81 - curveOffset + (i % 3) * (h * 0.045);
+                    const sway = Math.sin(t * 1.8 + i) * 4;
+
+                    // Стебелёк
+                    ctx.strokeStyle = state.theme === 'night' ? 'rgba(130, 190, 175, 0.45)' : 'rgba(70, 115, 65, 0.7)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(fx, fy + 16);
+                    ctx.quadraticCurveTo(fx + sway * 0.5, fy + 8, fx + sway, fy);
+                    ctx.stroke();
+
+                    // Бутон со свечением
+                    const glow = 0.65 + 0.35 * Math.sin(t * 2.5 + i);
+                    ctx.fillStyle = i % 2 === 0
+                        ? `rgba(255, 224, 130, ${glow})`
+                        : `rgba(255, 175, 210, ${glow})`;
+                    ctx.beginPath();
+                    ctx.arc(fx + sway, fy, 4.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        // Рисуем главного героя: милого пушистого Звёздного Котёнка
+        function drawStarKitten(x, y, scale, t, isHappy, lookUp) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Мягкое дыхание и подпрыгивание
+            const bounce = isHappy
+                ? Math.abs(Math.sin(t * 9)) * -14
+                : Math.sin(t * 2.4) * 3.5;
+            ctx.translate(0, bounce);
+
+            // Мягкая тень на земле/облаке
+            ctx.fillStyle = 'rgba(12, 8, 32, 0.28)';
+            ctx.beginPath();
+            ctx.ellipse(0, 38 - bounce * 0.6, 32, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Пушистый хвостик с золотым кончиком
+            const tailWag = Math.sin(t * (isHappy ? 7 : 2.8)) * 0.25;
+            ctx.save();
+            ctx.translate(22, 22);
+            ctx.rotate(tailWag);
+            ctx.strokeStyle = '#fff9f2';
+            ctx.lineWidth = 11;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(22, -5, 26, -28, 12, -34);
+            ctx.stroke();
+
+            // Звёздный кончик хвоста
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath();
+            ctx.arc(12, -34, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Тельце котёнка
+            const bodyGrad = ctx.createRadialGradient(-5, 10, 5, 0, 15, 34);
+            bodyGrad.addColorStop(0, '#ffffff');
+            bodyGrad.addColorStop(1, '#f3e7f5');
+            ctx.fillStyle = bodyGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, 16, 25, 23, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Уютный розовый бантик-шарфик на шейке
+            ctx.fillStyle = '#ff9ebb';
+            ctx.beginPath();
+            ctx.ellipse(0, 1, 20, 6.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+            // Золотой бубенчик
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath();
+            ctx.arc(0, 6, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Голова котёнка
+            const headTilt = isHappy ? Math.sin(t * 6) * 0.08 : (lookUp ? -0.09 : Math.sin(t * 1.5) * 0.03);
+            ctx.save();
+            ctx.translate(0, -16);
+            ctx.rotate(headTilt);
+
+            // Ушки (левое и правое)
+            [[-18, -16, -0.35], [18, -16, 0.35]].forEach(([ex, ey, rot]) => {
+                ctx.save();
+                ctx.translate(ex, ey);
+                ctx.rotate(rot);
+                // Внешнее ушко
+                ctx.fillStyle = '#fffaf5';
+                ctx.beginPath();
+                ctx.moveTo(-12, 8);
+                ctx.quadraticCurveTo(0, -22, 12, 8);
+                ctx.closePath();
+                ctx.fill();
+                // Внутреннее розовое ушко
+                ctx.fillStyle = '#ffb5cc';
+                ctx.beginPath();
+                ctx.moveTo(-6, 5);
+                ctx.quadraticCurveTo(0, -12, 6, 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Мордочка (округлые щёчки)
+            const headGrad = ctx.createRadialGradient(-6, -6, 6, 0, 0, 32);
+            headGrad.addColorStop(0, '#ffffff');
+            headGrad.addColorStop(1, '#f5eaf7');
+            ctx.fillStyle = headGrad;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 30, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Маленькая золотая звёздочка на лбу котёнка
+            drawMiniStar(ctx, 0, -13, 5.5, '#ffd166');
+
+            // Румянец на щёчках
+            ctx.fillStyle = 'rgba(255, 143, 177, 0.42)';
+            ctx.beginPath();
+            ctx.ellipse(-16, 6, 6.5, 4, 0, 0, Math.PI * 2);
+            ctx.ellipse(16, 6, 6.5, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Глазки (большие, добрые, с бликами; при поглаживании жмурятся от счастья ^_^)
+            if (isHappy || Math.sin(t * 0.9) > 0.96) {
+                // Счастливые дуги ^_^
+                ctx.strokeStyle = '#3b2854';
+                ctx.lineWidth = 2.8;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.arc(-11, 1, 5.5, Math.PI * 1.15, Math.PI * 1.85);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(11, 1, 5.5, Math.PI * 1.15, Math.PI * 1.85);
+                ctx.stroke();
+            } else {
+                [-11, 11].forEach(eyeX => {
+                    ctx.fillStyle = '#2d1e42';
+                    ctx.beginPath();
+                    ctx.arc(eyeX, 0, 5.4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Большой и маленький блики в глазах
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(eyeX - 1.8, -1.8, 2.1, 0, Math.PI * 2);
+                    ctx.arc(eyeX + 1.8, 1.8, 1.0, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // Маленький розовый носик и улыбка :3
+            ctx.fillStyle = '#ff8fab';
+            ctx.beginPath();
+            ctx.ellipse(0, 5.5, 3.2, 2.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = '#4a3566';
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(-3.2, 8.2, 3.2, 0, Math.PI * 0.85);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(3.2, 8.2, 3.2, Math.PI * 0.15, Math.PI);
+            ctx.stroke();
+
+            ctx.restore(); // Конец головы
+
+            // Передние лапки
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.ellipse(-10, 34, 7, 5, 0, 0, Math.PI * 2);
+            ctx.ellipse(10, 34, 7, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Рисуем второго героя: маленькую Фею-Огонька со светящимися крылышками
+        function drawFairySpark(x, y, scale, t) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(scale, scale);
+
+            // Ореол волшебного свечения вокруг феи
+            const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 38);
+            glow.addColorStop(0, 'rgba(255, 245, 180, 0.95)');
+            glow.addColorStop(0.45, 'rgba(255, 200, 120, 0.35)');
+            glow.addColorStop(1, 'rgba(255, 200, 120, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Взмах полупрозрачных крылышек бабочки
+            const wingFlap = 0.65 + 0.35 * Math.sin(t * 16);
+            ctx.fillStyle = 'rgba(255, 230, 245, 0.72)';
+            [-1, 1].forEach(dir => {
+                ctx.save();
+                ctx.scale(dir * wingFlap, 1);
+                ctx.beginPath();
+                ctx.ellipse(11, -3, 12, 6, -0.35, 0, Math.PI * 2);
+                ctx.ellipse(9, 5, 9, 4.5, 0.3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Сияющее тельце-звёздочка феи
+            ctx.fillStyle = '#fffdf2';
+            ctx.beginPath();
+            ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Милые глазки-точки
+            ctx.fillStyle = '#3b2854';
+            ctx.beginPath();
+            ctx.arc(-2.4, -0.5, 1.2, 0, Math.PI * 2);
+            ctx.arc(2.4, -0.5, 1.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        // Вспомогательная функция для рисования аккуратной 5-конечной звёздочки
+        function drawMiniStar(context, cx, cy, r, color) {
+            context.save();
+            context.translate(cx, cy);
+            context.fillStyle = color;
+            context.beginPath();
+            for (let i = 0; i < 5; i++) {
+                const outerAngle = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+                const innerAngle = outerAngle + Math.PI / 5;
+                context.lineTo(Math.cos(outerAngle) * r, Math.sin(outerAngle) * r);
+                context.lineTo(Math.cos(innerAngle) * (r * 0.45), Math.sin(innerAngle) * (r * 0.45));
+            }
+            context.closePath();
+            context.fill();
+            context.restore();
+        }
+
+        // Рисуем волшебных бабочек (особенно активны во 2-й сцене)
+        function drawButterflies(w, h, t, sceneIdx) {
+            const visibility = sceneIdx === 1 ? 1.0 : 0.35;
+            state.butterflies.forEach((b, i) => {
+                const bx = ((b.x + Math.sin(t * 0.45 + b.phase) * 0.08) * w);
+                const by = ((b.y + Math.cos(t * 0.7 + b.phase) * 0.05) * h);
+                const flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 8 + i));
+
+                ctx.save();
+                ctx.translate(bx, by);
+                ctx.globalAlpha = visibility;
+                ctx.fillStyle = b.color;
+
+                ctx.beginPath();
+                ctx.ellipse(-6 * flap, -2, 7 * flap, 4.5, -0.4, 0, Math.PI * 2);
+                ctx.ellipse(6 * flap, -2, 7 * flap, 4.5, 0.4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        // Светлячки и падающие лепестки
+        function drawParticles(w, h, dt, t, sceneIdx) {
+            const fireflyMult = sceneIdx === 2 ? 1.5 : 1.0;
+
+            // Светлячки
+            state.fireflies.forEach(f => {
+                f.x += f.vx * dt * fireflyMult;
+                f.y += f.vy * dt * fireflyMult;
+                if (f.x < 0) f.x = 1;
+                if (f.x > 1) f.x = 0;
+                if (f.y < 0.12) f.y = 0.88;
+                if (f.y > 0.88) f.y = 0.12;
+
+                const fx = f.x * w;
+                const fy = f.y * h + Math.sin(t * 2 + f.phase) * 8;
+                const pulse = 0.45 + 0.55 * Math.sin(t * 3.2 + f.phase);
+
+                const grad = ctx.createRadialGradient(fx, fy, 0.5, fx, fy, f.r * 4.5);
+                grad.addColorStop(0, `hsla(${f.hue}, 100%, 88%, ${pulse})`);
+                grad.addColorStop(0.4, `hsla(${f.hue}, 100%, 72%, ${pulse * 0.45})`);
+                grad.addColorStop(1, `hsla(${f.hue}, 100%, 70%, 0)`);
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(fx, fy, f.r * 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Нежные падающие лепестки
+            state.petals.forEach(p => {
+                p.y += p.speedY * dt;
+                if (p.y > 1.05) {
+                    p.y = -0.05;
+                    p.x = Math.random();
+                }
+                const px = p.x * w + Math.sin(t * p.swaySpeed + p.phase) * 24;
+                const py = p.y * h;
+
+                ctx.save();
+                ctx.translate(px, py);
+                ctx.rotate(Math.sin(t + p.phase) * 0.8);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+
+            // Интерактивные искорки и сердечки от касаний пользователя
+            for (let i = state.burstParticles.length - 1; i >= 0; i--) {
+                const bp = state.burstParticles[i];
+                bp.x += bp.vx * dt;
+                bp.y += bp.vy * dt;
+                bp.vy += 22 * dt; // Лёгкая плавная гравитация
+                bp.life -= dt;
+
+                if (bp.life <= 0) {
+                    state.burstParticles.splice(i, 1);
+                    continue;
+                }
+
+                const alpha = Math.min(1, bp.life / bp.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                if (bp.type === 'heart') {
+                    drawMiniHeart(ctx, bp.x, bp.y, bp.size, bp.color);
+                } else {
+                    drawMiniStar(ctx, bp.x, bp.y, bp.size, bp.color);
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawMiniHeart(context, cx, cy, size, color) {
+            context.save();
+            context.translate(cx, cy);
+            context.fillStyle = color;
+            context.beginPath();
+            context.moveTo(0, size * 0.35);
+            context.bezierCurveTo(-size, -size * 0.4, -size * 0.5, -size * 1.1, 0, -size * 0.45);
+            context.bezierCurveTo(size * 0.5, -size * 1.1, size, -size * 0.4, 0, size * 0.35);
+            context.fill();
+            context.restore();
+        }
+
+        // ФИНАЛЬНАЯ СЦЕНА 4: Созвездие сердца и светящегося имени «ЗЛАТА» в небе
+        function drawFinaleConstellation(w, h, sceneTime, globalTime) {
+            const reveal = Math.min(1, sceneTime / 3.8); // Плавное проявление за 3.8 сек
+            if (reveal <= 0) return;
+
+            ctx.save();
+            ctx.globalAlpha = reveal;
+
+            // 1. Соединяем звёзды большого сердца мягкими золотыми нитями
+            if (state.heartPoints.length > 1) {
+                ctx.strokeStyle = 'rgba(255, 195, 225, 0.32)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                state.heartPoints.forEach((pt, idx) => {
+                    const waveY = Math.sin(globalTime * 2 + pt.phase) * 3;
+                    if (idx === 0) ctx.moveTo(pt.x, pt.y + waveY);
+                    else ctx.lineTo(pt.x, pt.y + waveY);
+                });
+                ctx.closePath();
+                ctx.stroke();
+
+                // Сами звёздочки сердца
+                state.heartPoints.forEach(pt => {
+                    const waveY = Math.sin(globalTime * 2 + pt.phase) * 3;
+                    const pulse = 0.65 + 0.35 * Math.sin(globalTime * 3.5 + pt.phase);
+                    ctx.fillStyle = `rgba(255, 214, 232, ${pulse})`;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y + waveY, pt.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            }
+
+            // 2. Рисуем линии созвездия «З Л А Т А»
+            ctx.strokeStyle = 'rgba(255, 232, 155, 0.65)';
+            ctx.lineWidth = 2.4;
+            ctx.shadowColor = 'rgba(255, 215, 100, 0.85)';
+            ctx.shadowBlur = 14;
+
+            for (let i = 1; i < state.constellationPoints.length; i++) {
+                const prev = state.constellationPoints[i - 1];
+                const curr = state.constellationPoints[i];
+                if (prev.letterIdx === curr.letterIdx && !curr.isNewStroke) {
+                    ctx.beginPath();
+                    ctx.moveTo(prev.x, prev.y);
+                    ctx.lineTo(curr.x, curr.y);
+                    ctx.stroke();
+                }
+            }
+
+            // 3. Яркие звёзды в вершинах букв имени ЗЛАТА
+            state.constellationPoints.forEach(pt => {
+                const twinkle = 0.75 + 0.25 * Math.sin(globalTime * 4 + pt.phase);
+                drawMiniStar(ctx, pt.x, pt.y, pt.size * 2.1 * twinkle, '#fff9d6');
+            });
+
+            // 4. Красивая каллиграфическая подпись-сияние поверх созвездия
+            const isPortrait = h > w;
+            const fontSize = isPortrait ? Math.min(w * 0.16, 68) : Math.min(w * 0.09, 86);
+            ctx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = `rgba(255, 248, 220, ${0.88 * reveal})`;
+            ctx.shadowColor = 'rgba(255, 190, 120, 0.95)';
+            ctx.shadowBlur = 24;
+
+            const textY = isPortrait ? h * 0.31 : h * 0.31;
+            ctx.fillText('ЗЛАТА', w * 0.5, textY);
+
+            ctx.restore();
+        }
+
+        // --- 6. ИНТЕРАКТИВНЫЕ ВСПЫШКИ ЗВЁЗДОЧЕК И СЕРДЕЧЕК ---
+        let kittenScreenPos = { x: 0, y: 0, radius: 70 };
+
+        function spawnMagicBurst(x, y, count = 14) {
+            const colors = ['#ffd166', '#ff9ebb', '#fff3b0', '#e0aaff', '#ffffff'];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 35 + Math.random() * 110;
+                state.burstParticles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 35,
+                    size: 5 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    type: i % 3 === 0 ? 'heart' : 'star',
+                    life: 1.1 + Math.random() * 0.8,
+                    maxLife: 1.8
+                });
+            }
+        }
+
+        // --- 7. УПРАВЛЕНИЕ СЮЖЕТОМ И СУБТИТРАМИ ---
+        const subtitleTextEl = document.getElementById('subtitleText');
+        const subtitleCardEl = document.getElementById('subtitleCard');
+        const replayContainerEl = document.getElementById('replayContainer');
+        const sceneDots = document.querySelectorAll('.scene-dot');
+
+        function goToScene(index) {
+            state.currentScene = Math.max(0, Math.min(SCENES.length - 1, index));
+            state.sceneTime = 0;
+            state.transitionAlpha = 0.55; // Лёгкая золотистая вспышка при смене сцены
+
+            sceneDots.forEach((dot, idx) => {
+                if (idx === state.currentScene) {
+                    dot.classList.remove('bg-white/35');
+                    dot.classList.add('bg-amber-300', 'scale-125');
+                } else {
+                    dot.classList.add('bg-white/35');
+                    dot.classList.remove('bg-amber-300', 'scale-125');
+                }
+            });
+
+            if (state.currentScene === 3) {
+                replayContainerEl.classList.remove('hidden');
+                // Праздничный салют из звёздочек в финале
+                spawnMagicBurst(state.width * 0.3, state.height * 0.32, 18);
+                spawnMagicBurst(state.width * 0.7, state.height * 0.32, 18);
+            } else {
+                replayContainerEl.classList.add('hidden');
+            }
+        }
+
+        function updateSubtitles() {
+            const scene = SCENES[state.currentScene];
+            let activeText = scene.subtitles[0].text;
+            for (let i = 0; i < scene.subtitles.length; i++) {
+                if (state.sceneTime >= scene.subtitles[i].at) {
+                    activeText = scene.subtitles[i].text;
+                }
+            }
+            if (activeText !== state.lastSubtitleText) {
+                state.lastSubtitleText = activeText;
+                subtitleCardEl.style.opacity = '0';
+                subtitleCardEl.style.transform = 'translateY(6px)';
+                setTimeout(() => {
+                    subtitleTextEl.textContent = activeText;
+                    if (state.subtitlesVisible) {
+                        subtitleCardEl.style.opacity = '1';
+                        subtitleCardEl.style.transform = 'translateY(0)';
+                    }
+                }, 260);
+            }
+        }
+
+        // --- 8. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ (60 FPS) ---
+        let lastFrameTime = performance.now();
+
+        function animate(now) {
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.05); // Защита от скачков времени
+            lastFrameTime = now;
+
+            state.globalTime += dt;
+            if (state.started) {
+                state.sceneTime += dt;
+                const currentSceneObj = SCENES[state.currentScene];
+                if (state.sceneTime >= currentSceneObj.duration && state.currentScene < SCENES.length - 1) {
+                    goToScene(state.currentScene + 1);
+                }
+                updateSubtitles();
+            }
+
+            if (state.catHappyTimer > 0) {
+                state.catHappyTimer -= dt;
+            }
+
+            if (state.transitionAlpha > 0) {
+                state.transitionAlpha = Math.max(0, state.transitionAlpha - dt * 0.9);
+            }
+
+            // Плавная интерполяция позиции курсора/пальца для параллакса
+            state.pointer.x += (state.pointer.targetX - state.pointer.x) * 0.06;
+            state.pointer.y += (state.pointer.targetY - state.pointer.y) * 0.06;
+
+            const w = state.width;
+            const h = state.height;
+            const t = state.globalTime;
+
+            // Отрисовка слоёв сцены от дальнего к ближнему
+            drawSky(w, h);
+            drawStars(w, h, t);
+            drawClouds(w, h, dt);
+
+            if (state.currentScene === 3) {
+                drawFinaleConstellation(w, h, state.sceneTime, t);
+            }
+
+            drawLandscape(w, h, t, state.currentScene);
+            drawButterflies(w, h, t, state.currentScene);
+
+            // Позиционирование героев в зависимости от текущей сцены
+            const baseScale = Math.max(0.85, Math.min(w, h) / 620);
+            let catX = w * 0.44;
+            let catY = h * 0.73;
+            let fairyX = w * 0.56;
+            let fairyY = h * 0.62;
+            let lookUp = false;
+
+            if (state.currentScene === 0) {
+                // Сцена 1: На полянке
+                catX = w * 0.43;
+                catY = h * 0.74;
+                fairyX = catX + 68 * baseScale + Math.cos(t * 2) * 14;
+                fairyY = catY - 58 * baseScale + Math.sin(t * 2.7) * 10;
+            } else if (state.currentScene === 1) {
+                // Сцена 2: Идём по облачному мостику
+                const walkProgress = Math.min(1, state.sceneTime / 14.5);
+                catX = w * (0.28 + walkProgress * 0.42);
+                catY = h * 0.71 - Math.sin((0.28 + walkProgress * 0.42) * Math.PI) * (h * 0.07);
+                fairyX = catX + 55 * baseScale + Math.sin(t * 3) * 16;
+                fairyY = catY - 62 * baseScale + Math.cos(t * 2.5) * 12;
+            } else if (state.currentScene === 2) {
+                // Сцена 3: Загадываем желание среди светлячков
+                catX = w * 0.48;
+                catY = h * 0.74;
+                fairyX = w * 0.52 + Math.sin(t * 1.8) * 28;
+                fairyY = h * 0.54 + Math.cos(t * 2.2) * 14;
+                lookUp = true;
+            } else {
+                // Сцена 4: Любуемся созвездием «ЗЛАТА»
+                catX = w * 0.46;
+                catY = h * 0.75;
+                fairyX = w * 0.56 + Math.cos(t * 1.6) * 22;
+                fairyY = h * 0.60 + Math.sin(t * 2.1) * 12;
+                lookUp = true;
+            }
+
+            // Сохраняем координаты котёнка, чтобы его можно было погладить тапом
+            kittenScreenPos = { x: catX, y: catY, radius: 65 * baseScale };
+
+            drawStarKitten(catX, catY, baseScale, t, state.catHappyTimer > 0, lookUp);
+            drawFairySpark(fairyX, fairyY, baseScale, t);
+            drawParticles(w, h, dt, t, state.currentScene);
+
+            // Мягкая волшебная вспышка при переходе между сценами
+            if (state.transitionAlpha > 0) {
+                ctx.fillStyle = `rgba(255, 244, 214, ${state.transitionAlpha})`;
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // --- 9. ОБРАБОТЧИКИ СОБЫТИЙ (МЫШЬ, ТАЧСКРИН, КНОПКИ) ---
+        function handlePointerInteraction(clientX, clientY) {
+            state.pointer.targetX = clientX / Math.max(1, state.width);
+            state.pointer.targetY = clientY / Math.max(1, state.height);
+
+            if (!state.started) return;
+
+            // Проверяем, коснулся ли пользователь котёнка
+            const distToCat = Math.hypot(clientX - kittenScreenPos.x, clientY - kittenScreenPos.y);
+            const isPettingCat = distToCat <= kittenScreenPos.radius;
+
+            if (isPettingCat) {
+                state.catHappyTimer = 2.0; // Котёнок счастливо жмурится и подпрыгивает
+                spawnMagicBurst(kittenScreenPos.x, kittenScreenPos.y - 25, 18);
+                audio.playMagicSparkle(true);
+            } else {
+                spawnMagicBurst(clientX, clientY, 12);
+                audio.playMagicSparkle(false);
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            handlePointerInteraction(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            state.pointer.targetX = e.clientX / Math.max(1, state.width);
+            state.pointer.targetY = e.clientY / Math.max(1, state.height);
+        }, { passive: true });
+
+        // Переключение темы (Вечерняя сказка / Нежный рассвет)
+        const modeNightBtn = document.getElementById('modeNightBtn');
+        const modeDawnBtn = document.getElementById('modeDawnBtn');
+        const toggleThemeBtn = document.getElementById('toggleThemeBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+
+        function setTheme(newTheme) {
+            state.theme = newTheme;
+            if (newTheme === 'night') {
+                modeNightBtn.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-amber-300/90 text-indigo-950 shadow';
+                modeDawnBtn.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all text-white/85 hover:text-white';
+                themeIcon.textContent = '🌙';
+                themeLabel.textContent = 'Вечерняя сказка';
+            } else {
+                modeDawnBtn.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all bg-amber-300/90 text-indigo-950 shadow';
+                modeNightBtn.className = 'px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition-all text-white/85 hover:text-white';
+                themeIcon.textContent = '🌸';
+                themeLabel.textContent = 'Нежный рассвет';
+            }
+        }
+
+        modeNightBtn.addEventListener('click', () => setTheme('night'));
+        modeDawnBtn.addEventListener('click', () => setTheme('dawn'));
+        toggleThemeBtn.addEventListener('click', () => {
+            setTheme(state.theme === 'night' ? 'dawn' : 'night');
+            audio.playMagicSparkle(false);
+        });
+
+        // Кнопка запуска мультфильма
+        const startOverlay = document.getElementById('startOverlay');
+        const startBtn = document.getElementById('startBtn');
+        const hudTop = document.getElementById('hudTop');
+        const hudBottom = document.getElementById('hudBottom');
+
+        startBtn.addEventListener('click', () => {
+            audio.startMusic();
+            audio.playMagicSparkle(false);
+
+            state.started = true;
+            goToScene(0);
+
+            startOverlay.style.opacity = '0';
+            startOverlay.style.pointerEvents = 'none';
+            setTimeout(() => {
+                startOverlay.style.display = 'none';
+            }, 700);
+
+            hudTop.style.opacity = '1';
+            hudBottom.style.opacity = '1';
+
+            spawnMagicBurst(state.width * 0.5, state.height * 0.5, 24);
+        });
+
+        // Переключение сцен по точкам прогресса
+        sceneDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const targetScene = Number(dot.dataset.scene);
+                goToScene(targetScene);
+                audio.playMagicSparkle(false);
+            });
+        });
+
+        // Кнопка «Посмотреть ещё раз» в финале
+        document.getElementById('replayBtn').addEventListener('click', () => {
+            goToScene(0);
+            audio.playMagicSparkle(false);
+        });
+
+        // Кнопка включения/выключения музыки
+        const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+        toggleSoundBtn.addEventListener('click', () => {
+            const muted = audio.toggleMute();
+            toggleSoundBtn.textContent = muted ? '🔇' : '🔊';
+        });
+
+        // Кнопка скрытия/показа субтитров
+        const toggleSubsBtn = document.getElementById('toggleSubsBtn');
+        toggleSubsBtn.addEventListener('click', () => {
+            state.subtitlesVisible = !state.subtitlesVisible;
+            subtitleCardEl.style.opacity = state.subtitlesVisible ? '1' : '0';
+            toggleSubsBtn.style.opacity = state.subtitlesVisible ? '1' : '0.5';
+        });
+
+        // Запуск при загрузке окна
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function () {
+            resizeCanvas();
+            initWorldObjects();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
